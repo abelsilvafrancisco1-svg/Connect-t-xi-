@@ -1,0 +1,249 @@
+{
+  "startup": "Connect Táxi",
+  "operacao_ativa": true,
+  "configuracoes_pagamento": {
+    "valor_mensal": 500,
+    "moeda": "MT",
+    "metodos_aceites": ["M-Pesa", "E-mola"]
+  },
+  "pracas_chimoio": [
+    {
+      "id": "p1",
+      "nome": "Praça do Município",
+      "lat": -19.1167,
+      "lng": 33.4833
+    },
+    {
+      "id": "p2",
+      "nome": "Paragem da Soalpo",
+      "lat": -19.1250,
+      "lng": 33.4750
+    },
+    {
+      "id": "p3",
+      "nome": "Mercado Central",
+      "lat": -19.1100,
+      "lng": 33.4900
+    }
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ativar Assinatura - Connect Táxi</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; padding: 20px; text-align: center; color: #333; }
+        .container { background: #ffffff; padding: 30px 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); max-width: 400px; margin: auto; }
+        h2 { color: #1a1a1a; margin-bottom: 5px; }
+        .price { font-size: 24px; font-weight: bold; color: #2c3e50; margin: 15px 0; }
+        input { width: 90%; padding: 12px; margin: 15px 0; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; text-align: center; }
+        .btn { display: block; width: 100%; padding: 14px; margin: 10px 0; border: none; border-radius: 6px; color: white; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .btn-mpesa { background-color: #df1c24; }
+        .btn-emola { background-color: #f39200; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Acesso Restrito</h2>
+        <p>Ative sua assinatura mensal para acessar as praças e clientes.</p>
+        <div class="price">500 MT / Mês</div>
+        
+        <p style="font-size: 14px; color: #666;">Faça a transferência e insira o ID da transação (SMS) abaixo:</p>
+        <input type="text" id="id_transacao" placeholder="Ex: 8G4KL9M2">
+        
+        <button class="btn btn-mpesa" onclick="enviarParaKodular('M-Pesa')">Confirmar M-Pesa</button>
+        <button class="btn btn-emola" onclick="enviarParaKodular('E-mola')">Confirmar E-mola</button>
+    </div>
+
+    <script>
+        function enviarParaKodular(metodo) {
+            const idSMS = document.getElementById('id_transacao').value;
+            if(idSMS.trim() === "") {
+                alert("Por favor, insira o ID da transação recebido por SMS.");
+                return;
+            }
+            // Este comando envia o texto para o bloco WebViewer do Kodular
+            const mensagem = metodo + "|" + idSMS;
+            window.AppInventor.setWebViewString(mensagem);
+            
+            document.querySelector('.container').innerHTML = "<h3>Verificando...</h3><p>Aguarde a confirmação no sistema.</p>";
+        }
+    </script>
+</body>
+</html>
+{
+  "rules": {
+    "usuarios": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid",
+        "status_pagamento": {
+          ".write": false 
+        }
+      }
+    },
+    "pracas": {
+      ".read": "auth != null",
+      ".write": false
+    },
+    "localizacao_ativa": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    }
+  }
+}
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Motorista - Connect Táxi</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: #f9f9f9; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
+        .btn-enviar { background: #007bff; color: white; border: none; padding: 15px; width: 100%; border-radius: 5px; font-size: 16px; }
+    </style>
+</head>
+<body>
+    <h3>Cadastro de Novo Taxista</h3>
+    <div class="form-group">
+        <label>Nome Completo</label>
+        <input type="text" id="nome" placeholder="Seu nome">
+    </div>
+    <div class="form-group">
+        <label>Matrícula do Veículo</label>
+        <input type="text" id="matricula" placeholder="Ex: ABC-123-MC">
+    </div>
+    <div class="form-group">
+        <label>Sua Praça Principal</label>
+        <select id="praca_fixa">
+            <option value="soalpo">Paragem da Soalpo</option>
+            <option value="municipio">Praça do Município</option>
+            <option value="mercado">Mercado Central</option>
+        </select>
+    </div>
+    <button class="btn-enviar" onclick="enviarDados()">Enviar para Análise</button>
+
+    <script>
+        function enviarDados() {
+            const dados = {
+                nome: document.getElementById('nome').value,
+                matricula: document.getElementById('matricula').value,
+                praca: document.getElementById('praca_fixa').value,
+                data: new Date().toLocaleDateString()
+            };
+            // Envia para o Kodular processar e salvar no Firebase
+            window.AppInventor.setWebViewString("REGISTRO:" + JSON.stringify(dados));
+            alert("Dados enviados! Aguarde a verificação do administrador.");
+        }
+    </script>
+</body>
+</html>
+{
+  "alertas": {
+    "exibir_aviso": true,
+    "titulo": "Aviso Urgente",
+    "mensagem": "Promoção de renovação: Assine 2 meses e ganhe 15 dias grátis!",
+    "cor_fundo": "#FFCC00"
+  },
+  "manutencao": {
+    "modo_offline": false,
+    "mensagem_bloqueio": "Estamos atualizando o mapa das paragens de Chimoio. Voltamos em 30 min."
+  }
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Painel Connect Táxi - ADMIN</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        .driver-card { border: 1px solid #ddd; padding: 10px; margin-bottom: 10px; border-radius: 8px; }
+        .btn-ativar { background: green; color: white; padding: 10px; border: none; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h2>Gestão de Assinaturas</h2>
+    <div id="lista-pendentes">
+        <div class="driver-card">
+            <p><strong>Motorista:</strong> João Silva</p>
+            <p><strong>ID SMS:</strong> 8G4KL9M2 (M-Pesa)</p>
+            <button class="btn-ativar" onclick="ativar('ID_DO_JOAO')">Ativar Agora</button>
+        </div>
+    </div>
+
+    <script>
+        function ativar(uid) {
+            // Lógica para mudar o status no Firebase para "Ativo"
+            alert("Motorista ativado com sucesso!");
+        }
+    </script>
+</body>
+</html>
+{
+  "tema": {
+    "cor_primaria": "#FBC02D",
+    "cor_secundaria": "#212121",
+    "cor_texto": "#FFFFFF"
+  },
+  "icones": {
+    "carro_disponivel": "https://seu-repositorio.github.io/assets/taxi_verde.png",
+    "carro_ocupado": "https://seu-repositorio.github.io/assets/taxi_vermelho.png",
+    "ponto_paragem": "https://seu-repositorio.github.io/assets/ponto_praca.png"
+  }
+}
+{
+  "usuarios": {
+    "ID_UNICO_MOTORISTA_1": {
+      "nome": "Abel Silva",
+      "nuit": "123456789",
+      "status_pagamento": "Ativo",
+      "validade_assinatura": "2026-05-21",
+      "praca_atual": "Soalpo",
+      "coordenadas": {
+        "lat": -19.1250,
+        "lng": 33.4750
+      }
+    }
+  },
+  "solicitacoes_corridas": {
+    "ID_CORRIDA_99": {
+      "cliente_nome": "Elon",
+      "origem": "Mercado Central",
+      "destino": "Praça do Município",
+      "status": "Pendente"
+    }
+  }
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Painel de Controle - Connect Táxi</title>
+    <style>
+        #map { height: 500px; width: 100%; border-radius: 10px; }
+        .stats { display: flex; justify-content: space-around; padding: 20px; background: #222; color: gold; }
+    </style>
+</head>
+<body>
+    <div class="stats">
+        <div>Taxistas Online: <span id="count">0</span></div>
+        <div>Assinaturas Ativas: <span id="money">0</span></div>
+    </div>
+    <div id="map"></div>
+
+    <script>
+        // Este script futuramente conectará com sua API Key do Google Maps
+        function atualizarMapa() {
+            console.log("Buscando localizações de Chimoio no Firebase...");
+        }
+        setInterval(atualizarMapa, 5000);
+    </script>
+</body>
+</html>
+<div style="text-align: center; padding: 50px;">
+    <div style="font-size: 60px;">✅</div>
+    <h2 style="color: #27ae60;">Acesso Liberado!</h2>
+    <p>Sua assinatura está ativa até: <strong>21/05/2026</strong></p>
+    <button onclick="window.AppInventor.setWebViewString('ENTRAR')">Ir para o Mapa de Corridas</button>
+</div>
